@@ -16,10 +16,24 @@ def slug(s):
     s = re.sub(r'[^a-z0-9]+', '-', s).strip('-')
     return s[:60]
 
-# agrupar por plato normalizado
+# variante: sufijo "(9.5\")" etc. se separa del nombre base para agrupar y mostrarse junto al precio
+VAR = re.compile(r'^(.*) \(([^)]{1,25})\)$')
+def base_variant(nombre):
+    m = VAR.match(nombre)
+    if m and not re.search(r'(1er tamaño)', nombre):
+        return m.group(1), m.group(2)
+    if re.search(r'\(1er tamaño; carta lista otra variante a €([\d.,]+)\)', nombre):
+        m2 = re.match(r'^(.*) \(1er tamaño; carta lista otra variante a €([\d.,]+)\)$', nombre)
+        return m2.group(1), 'tamaño pequeño (la carta lista otra variante a €' + m2.group(2) + ', sin etiqueta)'
+    return nombre, ''
+
+# agrupar por plato base normalizado (variantes del mismo plato comparten pagina)
 by_dish = collections.defaultdict(list)
 for r in rows:
-    by_dish[norm(r['dish'])].append(r)
+    b, v = base_variant(r['dish'])
+    r['base'] = b
+    r['variant'] = v
+    by_dish[norm(b)].append(r)
 
 # distancia al centro
 def km(lat, lon):
@@ -42,19 +56,21 @@ os.makedirs('/tmp/antojo-dist/plato', exist_ok=True)
 urls = []
 esc = html.escape
 for k, items in cands:
-    name = items[0]['dish']
+    name = items[0]['base']
     sl = slug(name)
     if not sl: continue
     items = sorted(items, key=lambda r: r['price'])
     cheapest = items[0]
-    n = len(items)
+    n = len(set(r['venue'] for r in items))
+    cheapvar = f" ({cheapest['variant']})" if cheapest['variant'] else ""
     title = f"{name} en Dublín: precio en {n} locales | Antojo"
-    desc = f"¿Dónde comer {name} en Dublín? Compara precios reales de {n} locales: desde €{cheapest['price']:.2f} en {cheapest['venue']}. Cada precio con su fuente y fecha de verificación."
+    desc = f"¿Dónde comer {name} en Dublín? Compara precios reales de {n} locales: desde €{cheapest['price']:.2f} en {cheapest['venue']}{cheapvar}. Cada precio con su variante, fuente y fecha de verificación."
     trs = []
     for r in items:
         dist = km(r['lat'], r['lon'])
         dists = f"{dist:.1f} km del centro" if dist is not None else ""
-        trs.append(f"<tr><td>{esc(r['venue'])}</td><td>€{r['price']:.2f}</td><td>{esc(r['address'] or '')} {dists}</td><td><a href=\"{esc(r['src'] or '')}\" rel=\"nofollow noopener\">fuente</a> ({esc(r['ch'] or '')}, {esc(r['chk'] or '')})</td></tr>")
+        var = f" ({esc(r['variant'])})" if r['variant'] else ""
+        trs.append(f"<tr><td>{esc(r['venue'])}</td><td>{esc(r['base'])}{var}</td><td>€{r['price']:.2f}</td><td>{esc(r['address'] or '')} {dists}</td><td><a href=\"{esc(r['src'] or '')}\" rel=\"nofollow noopener\">fuente</a> ({esc(r['ch'] or '')}, {esc(r['chk'] or '')})</td></tr>")
     page = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -68,9 +84,9 @@ for k, items in cands:
 <body>
 <p><a href="{BASE}">← Antojo: busca por plato en el mapa</a></p>
 <h1>{esc(name)} en Dublín</h1>
-<p>{n} locales lo tienen en carta. El más barato: <strong>€{cheapest['price']:.2f} en {esc(cheapest['venue'])}</strong>. Cada precio es de un plato concreto, con su fuente y fecha de verificación.</p>
+<p>{n} locales lo tienen en carta. Precio más bajo verificado: <strong>€{cheapest['price']:.2f} en {esc(cheapest['venue'])}{esc(cheapvar)}</strong>. Ojo: los tamaños y variantes figuran junto a cada precio y no son equivalentes entre sí. Cada precio lleva su fuente y fecha de verificación.</p>
 <table>
-<tr><th>Local</th><th>Precio</th><th>Zona</th><th>Fuente</th></tr>
+<tr><th>Local</th><th>Plato / variante</th><th>Precio</th><th>Zona</th><th>Fuente</th></tr>
 {''.join(trs)}
 </table>
 <p>Datos de Antojo, piloto Dublín. Los precios pueden cambiar: cada fila muestra cuándo se verificó. <a href="{BASE}">Buscar en el mapa</a>.</p>

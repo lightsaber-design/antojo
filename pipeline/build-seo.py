@@ -17,14 +17,11 @@ def slug(s):
     return s[:60]
 
 # variante: sufijo "(9.5\")" etc. se separa del nombre base para agrupar y mostrarse junto al precio
-VAR = re.compile(r'^(.*) \(([^)]{1,25})\)$')
+VAR = re.compile(r'^(.*) \(([^)]{1,90})\)$')
 def base_variant(nombre):
     m = VAR.match(nombre)
-    if m and not re.search(r'(1er tamaño)', nombre):
+    if m:
         return m.group(1), m.group(2)
-    if re.search(r'\(1er tamaño; carta lista otra variante a €([\d.,]+)\)', nombre):
-        m2 = re.match(r'^(.*) \(1er tamaño; carta lista otra variante a €([\d.,]+)\)$', nombre)
-        return m2.group(1), 'tamaño pequeño (la carta lista otra variante a €' + m2.group(2) + ', sin etiqueta)'
     return nombre, ''
 
 # agrupar por plato base normalizado (variantes del mismo plato comparten pagina)
@@ -79,16 +76,19 @@ for k, items in cands:
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}/plato/{sl}/">
-<style>body{{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;color:#222}}table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;font-size:14px}}a{{color:#0b5fff}}</style>
+<style>body{{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:16px;color:#222}}table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;font-size:14px}}a{{color:#0b5fff}}.twrap{{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #ddd;border-radius:6px}}.hint{{display:none;font-size:13px;color:#555}}@media (max-width:640px){{.hint{{display:block}}td,th{{padding:5px 6px;font-size:13px}}}}</style>
 </head>
 <body>
 <p><a href="{BASE}">← Antojo: busca por plato en el mapa</a></p>
 <h1>{esc(name)} en Dublín</h1>
 <p>{n} locales lo tienen en carta. Precio más bajo verificado: <strong>€{cheapest['price']:.2f} en {esc(cheapest['venue'])}{esc(cheapvar)}</strong>. Ojo: los tamaños y variantes figuran junto a cada precio y no son equivalentes entre sí. Cada precio lleva su fuente y fecha de verificación.</p>
+<p class="hint">La tabla se desliza horizontalmente: fuente y fecha al final →</p>
+<div class="twrap">
 <table>
 <tr><th>Local</th><th>Plato / variante</th><th>Precio</th><th>Zona</th><th>Fuente</th></tr>
 {''.join(trs)}
 </table>
+</div>
 <p>Datos de Antojo, piloto Dublín. Los precios pueden cambiar: cada fila muestra cuándo se verificó. <a href="{BASE}">Buscar en el mapa</a>.</p>
 </body>
 </html>"""

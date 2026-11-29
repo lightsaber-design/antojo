@@ -6,27 +6,18 @@
 <title>Antojo - Busca por plato</title>
 <meta name="description" content="Antojo: busca restaurantes por plato, precio, distancia y valoración. Piloto Dublín.">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <header>
-  <h1>🫐 Antojo</h1>
+  <h1><span class="logo" aria-hidden="true">🫐</span> Antojo</h1>
   <p class="tag">Busca por plato: el mejor ramen cerca de ti, no solo el restaurante.</p>
 </header>
 
-<div class="banner">
-  Piloto: hamburguesas, ramen, sushi y brunch con precios reales verificados,
-  cada uno de un plato concreto con su fuente y canal (carta oficial, pedido
-  online, Deliveroo o carta de terceros). Cobertura de locales de todo el
-  condado de Dublín (OpenStreetMap, 31 oct 2026): los que aún no tienen carta
-  verificada salen como «carta pendiente» y se investigan solos. Escribe un
-  plato (ej. «sushi», «cheeseburger») y salen todas las opciones; el mapa las
-  colorea por precio. Mueve el mapa para buscar el mismo plato en otra zona,
-  o pulsa «Buscar de nuevo». Lo que busques y no esté queda encargado para
-  investigación. Banyi cerró en nov 2025: en su dirección de Bedford Row abrió
-  Izushi. Regla Antojo: revalidar cada 90 días, primero lo más buscado; la
-  ficha avisa sola.
-</div>
+
 
 <main>
   <section class="controls">
@@ -52,8 +43,28 @@
     </div>
     <p class="map-hint">Mueve el mapa y se busca el mismo plato en la zona que estés viendo, sin recargar.</p>
     <div id="top-searches" class="top-searches"></div>
+  <details class="info" id="info">
+    <summary><span>ⓘ Cómo funciona Antojo y qué significa «verificado»</span></summary>
+    <div class="banner">
+  Piloto: hamburguesas, ramen, sushi y brunch con precios reales verificados,
+  cada uno de un plato concreto con su fuente y canal (carta oficial, pedido
+  online, Deliveroo o carta de terceros). Cobertura de locales de todo el
+  condado de Dublín (OpenStreetMap, 31 oct 2026): los que aún no tienen carta
+  verificada salen como «carta pendiente» y se investigan solos. Escribe un
+  plato (ej. «sushi», «cheeseburger») y salen todas las opciones; el mapa las
+  colorea por precio. Mueve el mapa para buscar el mismo plato en otra zona,
+  o pulsa «Buscar de nuevo». Lo que busques y no esté queda encargado para
+  investigación. Banyi cerró en nov 2025: en su dirección de Bedford Row abrió
+  Izushi. Regla Antojo: revalidar cada 90 días, primero lo más buscado; la
+  ficha avisa sola.
+</div>
+  </details>
   </section>
 
+  <div class="vista" role="group" aria-label="Vista">
+    <button type="button" id="v-lista" aria-pressed="true">☰ Lista</button>
+    <button type="button" id="v-mapa" aria-pressed="false">🗺 Mapa</button>
+  </div>
   <div id="map"></div>
 
   <div id="compare" class="compare" hidden></div>
@@ -72,5 +83,16 @@
 <script src="data.js?v=13"></script>
 <script src="price-rules.js?v=14"></script>
 <script src="app.js?v=15"></script>
+<script>
+(function(){
+  var main=document.querySelector("main"),bl=document.getElementById("v-lista"),bm=document.getElementById("v-mapa");
+  function set(m){main.classList.toggle("vista-mapa",m);bl.setAttribute("aria-pressed",!m);bm.setAttribute("aria-pressed",m);
+    [60,350].forEach(function(t){setTimeout(function(){window.dispatchEvent(new Event("resize"));},t);});
+    if(m){document.getElementById("map").scrollIntoView({block:"start",behavior:"smooth"});}}
+  bl.onclick=function(){set(false);};bm.onclick=function(){set(true);};
+  var q=document.getElementById("q");
+  if(q&&window.matchMedia("(min-width:900px)").matches&&!q.value){q.focus({preventScroll:true});}
+})();
+</script>
 </body>
 </html>

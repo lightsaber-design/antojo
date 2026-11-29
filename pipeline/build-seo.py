@@ -61,7 +61,7 @@ for k, items in cands:
     if not sl: continue
     items = sorted(items, key=lambda r: r['price'])
     cheapest = items[0]
-    n = len(set(r['venue'] for r in items))
+    n = len(set((r['venue'], r['address'] or '') for r in items))
     cheapvar = f" ({cheapest['variant']})" if cheapest['variant'] else ""
     title = f"{name} en Dublín: precio en {n} locales | Antojo"
     desc = f"¿Dónde comer {name} en Dublín? Compara precios reales de {n} locales: desde €{cheapest['price']:.2f} en {cheapest['venue']}{cheapvar}. Cada precio con su variante, fuente y fecha de verificación."

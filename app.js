@@ -588,7 +588,7 @@
       }
       card.innerHTML =
         '<h3 class="dish">' + esc(x.dish.name) + " " + precioHtml + "</h3>" +
-        '<div class="venue">' + esc(x.venue.name) + " · " + esc(x.venue.address) + "</div>" +
+        '<div class="venue">' + esc(x.venue.name) + (x.venue.address ? " · " + esc(x.venue.address) : "") + "</div>" +
         '<div class="meta">' +
           "<span>📍 " + fmtKm(x.km) + "</span>" +
           ratingHtml +
@@ -672,7 +672,7 @@
       } else {
         m = new maplibregl.Marker()
           .setLngLat([x.venue.lon, x.venue.lat])
-          .setPopup(new maplibregl.Popup({ offset: 18 }).setText(x.venue.name + " - " + x.venue.address))
+          .setPopup(new maplibregl.Popup({ offset: 18 }).setText(x.venue.name + (x.venue.address ? " - " + x.venue.address : "")))
           .addTo(map);
       }
       markers.push(m);

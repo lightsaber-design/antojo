@@ -19,6 +19,15 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 - **ramen-bar** — `error`: TODOS los PDF de carta (dinner/lunch/set/temple-bar) dan 404 y la web solo muestra precios 'desde' de menús cerrados. `menu_url` corregida a https://theramenbar.ie/menu/ (antes apuntaba a un PDF de Kokoro, local equivocado). Sin fuente de precios por plato: no cosechar hasta que cambie la web.
 - **osm-n310407193 Madame Pho (Exchequer St)** — `vacio`: la carta pública (página Exchequer Street, revisada con navegador) lista platos SIN precios; los precios solo existen en el flujo de pedido de la app foodbooking. Sin fuente verificable: no cosechar.
 
+## Resueltas 3 dic 2026
+
+- **osm-n366363185 One Pico** — `set-menu`: solo menus cerrados de Navidad con precio fijo (cena 4 platos €105, lunch 4 platos €89). Insertadas 2 filas de menu cerrado; platos sin precio individual.
+- **osm-n434153497 Forno 500** — `set-menu`: 3 Course Set Dinner €45.95 y 3 Course Christmas Lunch €38.95 (paginas HTML oficiales). Rib-eye lleva suplemento (+€9 cena / +€11 lunch) dentro del menu. 2 filas.
+- **osm-n279363879 Thunder Road Cafe** — `set-menu`: PDF de Navidad, 2 platos €55 / 3 platos €60. 2 filas.
+- **osm-n446782461 La Maison** — `vacio`: las cartas actuales (Navidad, imagenes webp revisadas visualmente) no imprimen NINGUN precio. No cosechar hasta que publique precios.
+- **osm-n434153460 Leo Burdock's** — `vacio`: la carta web lista platos sin precios; solo pide pedir online (app). No cosechar.
+- **bunsen.ie** — auditoria pendiente: bunsen.ie/menu es app JS sin precios estaticos; los precios viven en toasttab (JS). Requiere navegador, espaciar.
+
 ## Pendientes clasificados (no reintentar en seco)
 
 - **takara.ie** — `rate-limit`: Error 1015 tras pocas cargas (1 dic); el 2 dic una sola visita bastó para auditar 6 precios. Espaciar verificaciones; una visita basta para auditar varios platos.

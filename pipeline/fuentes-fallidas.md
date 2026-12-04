@@ -38,3 +38,10 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 - PDF imagen → `pdftoppm -r 200` + `tesseract -c preserve_interword_spaces=1` funciona, pero en cartas multi-columna los precios se despegan del nombre: verificar SIEMPRE contra la imagen renderizada antes de insertar.
 - PDF texto con `-layout` en una columna es fiable (Elephant & Castle, L'Gueuleton).
 - Menús de pedido online (takara.ie, order.musashi.ie) son apps JS: curl solo trae el shell; verificar con navegador.
+
+## Resueltas 4 dic 2026
+
+- **osm-n559854619 Acapulco** — `vacio`: el PDF de Navidad (imagen, OCR + revisión visual de la página renderizada) no imprime NINGÚN precio. No cosechar hasta que publique precios.
+- **osm-n11110282291 Asahi Asian Street Food** — PDF imagen de 8 páginas. Página 2 (starters/sopas) verificada visualmente: 11 platos insertados. Páginas 3-8 (rolls multi-columna) `pdf-ocr-unreliable`: el OCR despega precios de nombres; pendiente verificación visual página a página antes de insertar más.
+- **osm-n12093934887 Balfes** — PDF oficial All-Day Festive Menu 2026, texto limpio con -layout: 26 platos insertados (incl. 2 con tamaño explícito: gambas 4/8, oysters 3/6).
+- **osm-n6052834502 BIG FAN** — `js-only`: /menu sin precios estáticos ni PDF enlazado. Requiere navegador, espaciar.

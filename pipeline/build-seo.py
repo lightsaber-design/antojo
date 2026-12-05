@@ -5,7 +5,7 @@ import json, unicodedata, re, html, collections, math, os
 
 d = json.load(open('/tmp/all_dishes.json'))
 rows = d['result'][0]['results']
-HOY = "2026-12-04"
+HOY = "2026-12-05"
 BASE = "https://antojo.macd.ie"
 
 def norm(s):

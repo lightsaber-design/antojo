@@ -45,3 +45,15 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 - **osm-n11110282291 Asahi Asian Street Food** — PDF imagen de 8 páginas. Página 2 (starters/sopas) verificada visualmente: 11 platos insertados. Páginas 3-8 (rolls multi-columna) `pdf-ocr-unreliable`: el OCR despega precios de nombres; pendiente verificación visual página a página antes de insertar más.
 - **osm-n12093934887 Balfes** — PDF oficial All-Day Festive Menu 2026, texto limpio con -layout: 26 platos insertados (incl. 2 con tamaño explícito: gambas 4/8, oysters 3/6).
 - **osm-n6052834502 BIG FAN** — `js-only`: /menu sin precios estáticos ni PDF enlazado. Requiere navegador, espaciar.
+
+## Resueltas 5 dic 2026
+
+- **osm-n479100377 Zaytoon (Parliament St)** — carta completa de zaytoon.ie (HTML estático, cadena): 26 platos. Tamaños con la etiqueta propia de la carta (Zb/Reg en shish; 1/2 piece; 3/6 falafel; 8/12 wings) y precio "meal" solo como nota.
+- **osm-n480606969 Caffe Cagliostro** — PDF oficial (wallacewinebars.ie, jul 2023): 6 focacce con nombre propio. Cafés, bebidas y bollería ≤€3 descartados (poco valor).
+- **osm-n446781985 Fallon & Byrne (Dining Room)** — `js-flipbook`: las cartas viven en publuu.com (flipbook JS, "Christmas Menus 2026", set-menus cerrados). No cosechar sin navegador; si se hace, solo precio fijo del menú.
+- **osm-n480606968 Wallace's Taverna** — `js-only`: la página no expone carta (ni texto ni PDF; menús tras pestañas JS). Requiere navegador.
+- **osm-n446782627 Smokin Bones** — `cf-challenge`: smokinbones.ie tras challenge gestionado de Cloudflare. Requiere navegador, espaciar.
+
+## Auditoría 5 dic 2026
+
+- **Elephant & Castle** — muestra de 8 filas contra el PDF vivo (EC_Main_Menu_MAY25.pdf): 8/8 precios coinciden (incluye precios en línea de continuación). Carta sin cambios desde el 1 dic.

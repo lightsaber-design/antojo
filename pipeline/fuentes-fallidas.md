@@ -57,3 +57,7 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 ## Auditoría 5 dic 2026
 
 - **Elephant & Castle** — muestra de 8 filas contra el PDF vivo (EC_Main_Menu_MAY25.pdf): 8/8 precios coinciden (incluye precios en línea de continuación). Carta sin cambios desde el 1 dic.
+
+## Resueltas 10 dic 2026
+
+- **osm-n506840403 Mario's Wood Fired Pizza** — carta completa de marioswoodfiredpizza.ie (HTML estático, 4 páginas: pizzas/pasta/wings/dinner): 40 platos. Pizzas solo tamaño 12" (etiqueta de la propia carta, dos columnas ambas 12"); wings 8 ud.; toppings y bebidas descartados.

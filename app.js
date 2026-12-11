@@ -351,6 +351,12 @@
     var venues = Array.from(comparable[0].values()).sort(function (a, b) { return a.dish.price - b.dish.price; });
     return { venues: venues, min: venues[0], max: venues[venues.length - 1] };
   }
+  function isWeekendLunch(d) {
+    return /(?:\(| · )almuerzo de fin de semana\)$/i.test(d.name);
+  }
+  function comparisonPrice(d) {
+    return fmtEur(d.price) + (isWeekendLunch(d) ? " (almuerzo de fin de semana)" : "");
+  }
   function renderCompare(comp, dishRows) {
     var el = document.getElementById("compare");
     if (!el) return;
@@ -360,9 +366,9 @@
       return;
     }
     el.hidden = false;
-    el.innerHTML = '<strong>' + esc(comp.min.dish.name) + '</strong>: ' + fmtEur(comp.min.dish.price) + ' a ' +
-      fmtEur(comp.max.dish.price) + ' en ' + comp.venues.length + ' locales · ' + esc(CANALES[comp.min.dish.ch]) +
-      ' · menor precio del grupo: <strong>' + esc(comp.min.venue.name) + '</strong> (' + fmtEur(comp.min.dish.price) +
+    el.innerHTML = '<strong>' + esc(comp.min.dish.name) + '</strong>: ' + comparisonPrice(comp.min.dish) + ' a ' +
+      comparisonPrice(comp.max.dish) + ' en ' + comp.venues.length + ' locales · ' + esc(CANALES[comp.min.dish.ch]) +
+      ' · menor precio del grupo: <strong>' + esc(comp.min.venue.name) + '</strong> (' + comparisonPrice(comp.min.dish) +
       ', a ' + fmtKm(comp.min.km) + ') · la ración puede variar si la carta no la indica. ' +
       'Solo los marcadores de este grupo llevan color por precio.';
   }
@@ -698,6 +704,15 @@
         pel.className = "price-marker";
         pel.style.background = priceColor(t);
         pel.textContent = fmtEur(cx.dish.price);
+        if (isWeekendLunch(cx.dish)) {
+          var condition = document.createElement("span");
+          condition.style.display = "block";
+          condition.style.maxWidth = "88px";
+          condition.style.whiteSpace = "normal";
+          condition.style.textAlign = "center";
+          condition.textContent = "almuerzo de fin de semana";
+          pel.appendChild(condition);
+        }
         m = new maplibregl.Marker({ element: pel })
           .setLngLat([x.venue.lon, x.venue.lat])
           .setPopup(new maplibregl.Popup({ offset: 14 }).setText(

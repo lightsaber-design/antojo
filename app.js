@@ -221,9 +221,7 @@
       b.className = "chip small";
       b.textContent = t[0] + " · " + t[1];
       b.addEventListener("click", function () {
-        document.getElementById("q").value = t[0];
-        query = t[0];
-        render();
+        submitSelectedSearch(t[0]);
       });
       el.appendChild(b);
     });
@@ -324,33 +322,49 @@
     return conPlato.concat(sinPlato);
   }
 
-  // --- Comparacion del mismo plato entre locales (idea de cheapotle: solo la idea) ---
+  // Search can return related dishes. A price range needs the same dish,
+  // the same stated variant and the same source channel across venues.
+  function comparisonName(label) {
+    return norm(label).replace(/[“”]/g, '"').replace(/[’‘]/g, "'")
+      .replace(/\s+/g, " ").trim();
+  }
   function comparison(rows) {
-    var q = norm(query).trim();
-    if (q.length < 2) return null;
-    // Solo platos cuyo NOMBRE coincide con la busqueda (no locales que coinciden por nombre).
-    var priced = rows.filter(function (x) {
-      return x.dish && currentPrice(x.dish) && norm(x.dish.name).indexOf(q) >= 0;
+    var q = comparisonName(query);
+    if (q.length < 3) return null;
+    // The same named pizza appears both with and without the prefix.
+    if (q === "pizza margherita" || q.indexOf("pizza margherita (") === 0) q = q.slice(6);
+    var groups = new Map();
+    rows.forEach(function (x) {
+      if (!x.dish || !currentPrice(x.dish) || !CANALES[x.dish.ch]) return;
+      var full = comparisonName(x.dish.name);
+      if (full === "pizza margherita" || full.indexOf("pizza margherita (") === 0) full = full.slice(6);
+      var base = full.replace(/(?:\s+\([^()]*\))+$/, "");
+      if (base !== q && full !== q) return;
+      var key = JSON.stringify([full, x.dish.ch]);
+      if (!groups.has(key)) groups.set(key, new Map());
+      var venues = groups.get(key);
+      var prev = venues.get(x.venue.id);
+      if (!prev || x.dish.price < prev.dish.price) venues.set(x.venue.id, x);
     });
-    var byVenue = {};
-    priced.forEach(function (x) {
-      if (!byVenue[x.venue.id] || x.dish.price < byVenue[x.venue.id].dish.price) byVenue[x.venue.id] = x;
-    });
-    var venues = Object.keys(byVenue).map(function (k) { return byVenue[k]; });
-    if (venues.length < 2) return null;
-    venues.sort(function (a, b) { return a.dish.price - b.dish.price; });
+    var comparable = Array.from(groups.values()).filter(function (g) { return g.size >= 2; });
+    if (comparable.length !== 1) return null;
+    var venues = Array.from(comparable[0].values()).sort(function (a, b) { return a.dish.price - b.dish.price; });
     return { venues: venues, min: venues[0], max: venues[venues.length - 1] };
   }
-  function renderCompare(comp) {
+  function renderCompare(comp, dishRows) {
     var el = document.getElementById("compare");
     if (!el) return;
-    if (!comp) { el.hidden = true; el.innerHTML = ""; return; }
+    if (!comp) {
+      el.hidden = !query.trim() || !dishRows.length;
+      el.textContent = el.hidden ? "" : "Coincidencias de búsqueda, sin una comparación única del mismo plato, variante y canal. Toca un local del mapa para ver sus platos y precios vigentes.";
+      return;
+    }
     el.hidden = false;
-    el.innerHTML = '<strong>«' + esc(query.trim()) + '»</strong>: ' + fmtEur(comp.min.dish.price) + ' – ' +
-      fmtEur(comp.max.dish.price) + ' en ' + comp.venues.length + ' locales · menor precio encontrado: <strong>' +
-      esc(comp.min.venue.name) + '</strong> (' + fmtEur(comp.min.dish.price) + ', a ' + fmtKm(comp.min.km) +
-      ') · opciones distintas: pueden variar plato, ración y canal; no es una comparación equivalente · ' +
-      'el mapa colorea cada local por precio';
+    el.innerHTML = '<strong>' + esc(comp.min.dish.name) + '</strong>: ' + fmtEur(comp.min.dish.price) + ' a ' +
+      fmtEur(comp.max.dish.price) + ' en ' + comp.venues.length + ' locales · ' + esc(CANALES[comp.min.dish.ch]) +
+      ' · menor precio del grupo: <strong>' + esc(comp.min.venue.name) + '</strong> (' + fmtEur(comp.min.dish.price) +
+      ', a ' + fmtKm(comp.min.km) + ') · la ración puede variar si la carta no la indica. ' +
+      'Solo los marcadores de este grupo llevan color por precio.';
   }
   // Escala verde (mas barato) -> rojo (mas caro) para los marcadores del mapa.
   function priceColor(t) {
@@ -418,6 +432,20 @@
     el.innerHTML = html;
   }
 
+  function submitSelectedSearch(value) {
+    var qInput = document.getElementById("q");
+    clearTimeout(searchTimer);
+    clearTimeout(mapMoveTimer);
+    apiSuggest = [];
+    qInput.value = value;
+    query = value.trim();
+    document.getElementById("suggest").hidden = true;
+    recordSearch(query);
+    renderTopSearches();
+    fetchLive(query);
+    render();
+  }
+
   // --- Autocompletado: sugerencias desde los nombres reales de los platos ---
   function dishNames() {
     var seen = {}, out = [];
@@ -468,10 +496,7 @@
       button.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
       button.addEventListener("click", function (ev) {
         ev.preventDefault();
-        document.getElementById("q").value = txt;
-        query = txt;
-        el.hidden = true;
-        render();
+        submitSelectedSearch(txt);
       });
       el.appendChild(li);
     });
@@ -519,11 +544,12 @@
       });
   }
   function fetchSuggest(q) {
-    if (norm(q).trim().length < 2) return;
+    var requested = norm(q).trim();
+    if (requested.length < 2) return;
     fetch(API_BASE + "/api/suggest?q=" + encodeURIComponent(q))
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (j && j.ok && j.suggestions && j.suggestions.length) {
+        if (norm(query).trim() === requested && document.activeElement === document.getElementById("q") && j && j.ok && j.suggestions && j.suggestions.length) {
           apiSuggest = j.suggestions;
           renderSuggest();
         }
@@ -536,7 +562,7 @@
     var dishRows = rows.filter(function (x) { return x.dish; });
     var soloLocales = rows.length - dishRows.length;
     var comp = comparison(rows);
-    renderCompare(comp);
+    renderCompare(comp, dishRows);
     var el = document.getElementById("results");
     var verificados = dishRows.filter(function (x) { var s = freshState(x.dish); return s === "fresh" || s === "soon"; }).length;
     var obsoletos = dishRows.filter(function (x) { return freshState(x.dish) === "stale"; }).length;
@@ -652,12 +678,20 @@
         if (x.dish.price > pMax) pMax = x.dish.price;
       });
     }
+    var matchesByVenue = new Map();
+    rows.forEach(function (x) {
+      if (!x.dish) return;
+      if (!matchesByVenue.has(x.venue.id)) matchesByVenue.set(x.venue.id, []);
+      matchesByVenue.get(x.venue.id).push(x.dish);
+    });
     var seen = {};
     rows.forEach(function (x) {
       if (seen[x.venue.id]) return;
       seen[x.venue.id] = true;
       var m;
       var cx = compByVenue[x.venue.id];
+      var venueTitle = x.venue.name + (x.venue.address ? " · " + x.venue.address : "");
+      var matches = matchesByVenue.get(x.venue.id) || [];
       if (cx) {
         var t = (pMax > pMin) ? (cx.dish.price - pMin) / (pMax - pMin) : 0;
         var pel = document.createElement("div");
@@ -667,12 +701,20 @@
         m = new maplibregl.Marker({ element: pel })
           .setLngLat([x.venue.lon, x.venue.lat])
           .setPopup(new maplibregl.Popup({ offset: 14 }).setText(
-            x.venue.name + " - " + cx.dish.name + " " + fmtEur(cx.dish.price)))
+            x.venue.name + " · " + cx.dish.name + " " + fmtEur(cx.dish.price) +
+              (matches.length > 1 ? " · " + (matches.length - 1) + " más en la lista" : "")))
           .addTo(map);
       } else {
+        var popup = venueTitle;
+        if (matches.length) {
+          popup += " · " + matches.slice(0, 2).map(function (d) {
+            return d.name + (currentPrice(d) ? " " + fmtEur(d.price) : " (sin precio vigente)");
+          }).join(" · ");
+          if (matches.length > 2) popup += " · " + (matches.length - 2) + " más en la lista";
+        } else popup += x.has_dishes ? " · sin coincidencias de plato" : " · carta pendiente";
         m = new maplibregl.Marker()
           .setLngLat([x.venue.lon, x.venue.lat])
-          .setPopup(new maplibregl.Popup({ offset: 18 }).setText(x.venue.name + (x.venue.address ? " - " + x.venue.address : "")))
+          .setPopup(new maplibregl.Popup({ offset: 18 }).setText(popup))
           .addTo(map);
       }
       markers.push(m);
@@ -742,14 +784,11 @@
         if (sug) sug.hidden = true;
         return;
       }
-      if (e.key === "Enter") {
-        var el = document.getElementById("suggest");
-        if (el && !el.hidden && el.firstChild) {
-          qInput.value = el.firstChild.textContent;
-          query = qInput.value;
-          el.hidden = true;
-          render();
-        }
+      if (e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        // Enter confirms what was typed; picking a suggestion is a separate action.
+        submitSelectedSearch(qInput.value);
+        qInput.blur();
       }
     });
     document.getElementById("sort").addEventListener("change", function (e) {

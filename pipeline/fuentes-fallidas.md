@@ -61,3 +61,11 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 ## Resueltas 10 dic 2026
 
 - **osm-n506840403 Mario's Wood Fired Pizza** — carta completa de marioswoodfiredpizza.ie (HTML estático, 4 páginas: pizzas/pasta/wings/dinner): 40 platos. Pizzas solo tamaño 12" (etiqueta de la propia carta, dos columnas ambas 12"); wings 8 ud.; toppings y bebidas descartados.
+
+## Resueltas 14 dic 2026
+
+- **osm-n559485126 Gallagher's Boxty House** — web Wix con el menú de Wix Restaurants embebido en el HTML (day-menu y á-la-carte-menu traen el mismo estado JSON completo): 35 platos insertados (sin bebidas). `Boxty of the Week` y `Turkey & Ham Boxty` van sin precio (0): omitidos. `Oyster Selection` con la porción de la propia carta (half dozen).
+- **osm-n6354047067 Pablo's Tortas** — `error`: menu_url 404.
+- **osm-n479092701 Romayo's (Donnybrook)** — `error`: página de carta 404.
+- **osm-n291776562 The Bagel Bar (Liffey St)** — `vacio`: carta corporativa (thebagelbars.com/menu) sin precios.
+- Demanda "tacos" sigue sin cobertura: Salsa solo publica carta en Deliveroo, Zambrero sin precios estáticos, Acapulco sigue `vacio`. Pendiente fuente verificable.

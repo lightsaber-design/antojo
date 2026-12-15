@@ -69,3 +69,18 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 - **osm-n479092701 Romayo's (Donnybrook)** — `error`: página de carta 404.
 - **osm-n291776562 The Bagel Bar (Liffey St)** — `vacio`: carta corporativa (thebagelbars.com/menu) sin precios.
 - Demanda "tacos" sigue sin cobertura: Salsa solo publica carta en Deliveroo, Zambrero sin precios estáticos, Acapulco sigue `vacio`. Pendiente fuente verificable.
+
+## Resueltas 15 dic 2026
+
+- **osm-n386921698 The Boat Bar & Restaurant (MV Cill Airne)** — HTML estático (mvcillairne.com/a-la-carte-menu): 17 platos insertados. `Market Fish Of The Day` sin precio y `Dips` €2 (poco valor): omitidos.
+- **osm-n479092767 Decemberfest** — `error`: el dominio no responde (dos intentos).
+- **osm-n496300868 Three Story** — `error`: el dominio no responde (dos intentos en dos días).
+- **osm-n507962122 The Cake Cafe** — `error`: el dominio no responde (dos intentos en dos días).
+- **osm-n560079327 RongCheng** — `error`: 403 en curl.
+- **osm-n6316878103 Pangs** — `cf-challenge`: 403 gestionado. Requiere navegador, espaciar.
+- **osm-n506834729 Delhi Darbar** — `cf-challenge`: 403 gestionado.
+- **osm-n564076277 Rasoi** — `error`: dominio en mantenimiento (página de error del hosting).
+- **osm-n564118853 Emerald Court** — `error`: el dominio no responde.
+- **osm-n479092665 Eddie Rocket's (Donnybrook)** — `error`: menu_url 404.
+- **osm-n560635045 Tempura House** — `js-only`: carta solo en el flujo Flipdish (/order). Requiere navegador.
+- **osm-n522638617 The Smokin' Goat** — `js-only`: solo enlaces order-online (app JS, sin precios estáticos).

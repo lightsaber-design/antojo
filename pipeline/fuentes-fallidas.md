@@ -84,3 +84,14 @@ Solo se reintenta si cambia el `menu_url` o la página de la carta.
 - **osm-n479092665 Eddie Rocket's (Donnybrook)** — `error`: menu_url 404.
 - **osm-n560635045 Tempura House** — `js-only`: carta solo en el flujo Flipdish (/order). Requiere navegador.
 - **osm-n522638617 The Smokin' Goat** — `js-only`: solo enlaces order-online (app JS, sin precios estáticos).
+
+## Resueltas 16 dic 2026
+
+- **osm-n506824055 Ryan's Village Cafe (Lucan)** — WordPress estático con marcado por plato (menu-title/item-price): 55 platos insertados de 8 páginas de carta. Sin bebidas ni extras. "French Toast" duplicado con dos acompañamientos propios de la carta: dos filas etiquetadas. Menú infantil con sufijo (kids) por la sección propia de la carta.
+- **osm-n263367701 Roma Takeaway** — `error`: menu_url apunta a una página de just-eat de OTRO local (pregos).
+- **osm-n486684459 Indo Kitchen** — `error`: business.site 404.
+- **osm-n492643805 Olive's Room** — `error`: el dominio no responde.
+- **osm-n549665009 Eddie Rocket's (Dame St)** — `error`: menu_url 404.
+- **osm-n506834779 Summer Inn Asian Food** — `js-only`: la web (goldensheepcelbridge.com) solo enlaza pedido online; además el nombre del local no coincide con el de la web (Golden Sheep).
+- **osm-n559854621 Bear Markt Coffee (George's St)** — `vacio`: página de ubicación sin carta con precios.
+- **McDonald's (Navan Rd / Rathmines)** — `agregador-corporativo`: página de ubicación corporativa sin carta local estática; no cosechar.
